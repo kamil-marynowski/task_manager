@@ -1,0 +1,65 @@
+services:
+  laravel:
+    container_name: task_manager_laravel
+    build:
+      context: .docker/app
+      dockerfile: Dockerfile
+    working_dir: /var/www/task_manager
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./src:/var/www/task_manager
+      - vendor:/var/www/task_manager/vendor
+      - node_modules:/var/www/task_manager/node_modules
+  nginx:
+    container_name: task_manager_nginx
+    build:
+      context: .docker/nginx
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - laravel
+      - mysql
+      - redis
+    volumes:
+      - ./src:/var/www/task_manager
+      - ./.docker/nginx/certs:/etc/nginx/certs:ro
+  mysql:
+    container_name: task_manager_mysql
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: task_manager
+      MYSQL_USER: task_manager
+      MYSQL_PASSWORD: secret
+    volumes:
+      - mysql_data:/var/lib/mysql
+  phpmyadmin:
+    container_name: task_manager_phpmyadmin
+    image: phpmyadmin:latest
+    ports:
+      - "8080:80"
+    depends_on:
+      - mysql
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: task_manager
+      PMA_PASSWORD: secret
+  redis:
+    container_name: task_manager_redis
+    image: redis:8
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  mysql_data:
+    driver: local
+  redis_data:
+    driver: local
+  vendor:
+  node_modules:
