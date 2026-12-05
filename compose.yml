@@ -11,6 +11,7 @@ services:
       - ./src:/var/www/task_manager
       - vendor:/var/www/task_manager/vendor
       - node_modules:/var/www/task_manager/node_modules
+      - ./.docker/nginx/certs:/etc/nginx/certs:ro
   nginx:
     container_name: task_manager_nginx
     build:
